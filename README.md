@@ -4,6 +4,17 @@ BearTV Server 是熊熊TV客户端的统一后端，为 Web、Android、iPhone �
 
 客户端本身负责 CMS 资源解析、媒体代理、播放器、密码校验和本地数据。服务端不保存影视文件，不代理视频流，也不保存 CMS 地址或请求头。
 
+## BearTV 生态
+
+| 项目 | 定位 |
+| --- | --- |
+| [BearTv-App](https://github.com/Levi-xia/BearTV-App) | Android TV、Android 手机/平板和 iOS/iPadOS 客户端 |
+| [BearTv-Web](https://github.com/Levi-xia/BearTv-Web) | 浏览器端，提供搜索、播放、弹幕和一起看；目前处于开源准备阶段 |
+| [BearTv-Server](https://github.com/Levi-xia/BearTV-Server) | 当前仓库。统一账号、云端播放记录和房间后端 |
+
+App 与 Web 是前端客户端，Server 是二者可共同连接的统一后端。三端通过同一 CMS
+`sourceId` 识别资源，通过账号会话关联云端播放记录和房间成员。
+
 ## 能力
 
 - 用户名/密码登录，登录会话固定有效期为 7 天。
@@ -287,9 +298,14 @@ npm test
 - 房间依赖各端使用相同的 CMS `sourceId`；服务端不维护来源白名单。
 - Web、Vercel、NAS 和本地部署都需要能够访问 API 地址，并满足 Origin 校验。
 
-## 开源许可
+## 许可证
 
-正式公开发布前需要由仓库所有者选择并添加明确的开源许可证。
+本项目源码公开，采用 [PolyForm Noncommercial License 1.0.0](LICENSE)。
+
+- 允许个人学习、研究、测试和其他非商业用途。
+- 允许查看源码、修改源码及分发包含修改的副本。
+- 禁止未经书面授权的商业使用。
+- 由于限制商业用途，该许可证不属于 OSI 定义的开源许可证。
 
 ## 声明
 
