@@ -1,0 +1,33 @@
+name = "beartv-server-api"
+main = "src/api.js"
+compatibility_date = "2025-04-01"
+workers_dev = false
+
+# Production examples only. Replace this with your own HTTPS hostname.
+# [[routes]]
+# pattern = "api.example.com"
+# custom_domain = true
+
+[dev]
+ip = "0.0.0.0"
+port = 8787
+
+[vars]
+# Local development can use "any". Production should use "subdomain" or
+# "allowlist" and provide the matching domain/origin configuration.
+ORIGIN_MODE = "any"
+ORIGIN_SUFFIX = "example.com"
+# ALLOWED_ORIGINS = "https://app.example.com"
+
+[triggers]
+crons = ["17 3 * * *"]
+
+[[services]]
+binding = "ROOM_SERVICE"
+service = "beartv-server-rooms"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "beartv-server-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "db/migrations"

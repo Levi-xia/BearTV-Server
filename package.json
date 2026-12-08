@@ -1,0 +1,23 @@
+{
+  "name": "beartv-server",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "config:init": "node scripts/init-config.mjs",
+    "predev": "npm run config:init",
+    "dev": "node scripts/dev.mjs",
+    "db:migrate:local": "node scripts/manage.mjs migrate local",
+    "db:migrate:production": "node scripts/manage.mjs migrate production",
+    "admin:init:local": "node scripts/manage.mjs admin local",
+    "admin:init:production": "node scripts/manage.mjs admin production",
+    "deploy:production": "node scripts/manage.mjs deploy production",
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.50.0"
+  }
+}
