@@ -4,6 +4,7 @@ import { getSessionById } from './lib/auth.js'
 const ttl = 86400000
 const SNAPSHOT_INTERVAL_MS = 10000
 const json = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } })
+const ok = (data = {}) => json({ success: true, data })
 const fail = (message, status) => json({ success: false, error: { code: status === 401 ? 'UNAUTHORIZED' : 'ROOM_ERROR', message } }, status)
 function contentOf(value) {
   const sourceId = String(value?.sourceId || '')
@@ -91,13 +92,13 @@ export class WatchRoom {
         ])
         room.status='active'
         await this.ctx.storage.put('room',room)
-        return json({data:{roomId:id,inviteToken:invite,...await this.ticket(room, request)}})
+        return ok({roomId:id,inviteToken:invite,...await this.ticket(room, request)})
       }
-      if (action === 'leave' && (!room || !room.members.some(item => item.id === member))) return json({data:{}})
+      if (action === 'leave' && (!room || !room.members.some(item => item.id === member))) return ok()
       if (!room || room.status !== 'active' || Date.now() >= room.expiresAt) return fail('房间已关闭或过期',410)
       if (action === 'join') {
         const {invite} = await request.json()
-        if (room.members.some(item => item.id === member)) return json({data:{memberId:member,content:room.content,...await this.ticket(room,request)}})
+        if (room.members.some(item => item.id === member)) return ok({memberId:member,content:room.content,...await this.ticket(room,request)})
         if (!invite || await sha256Hex(invite) !== room.inviteHash) return fail('邀请链接无效',403)
         if (room.members.length >= 8) return fail('房间已满',409)
         await this.db.prepare("INSERT OR REPLACE INTO watch_room_members(room_id,member_id,user_id,role,joined_at,last_seen_at) VALUES(?,?,?,'viewer',?,?)").bind(id,member,member,Date.now(),Date.now()).run()
@@ -106,13 +107,13 @@ export class WatchRoom {
         await this.ctx.storage.put('room',room)
         this.broadcast(room)
         this.broadcastMessage(room, { kind:'system', text:`${name} 加入了房间`, createdAt:Date.now() })
-        return json({data:{memberId:member,content:room.content,...await this.ticket(room,request)}})
+        return ok({memberId:member,content:room.content,...await this.ticket(room,request)})
       }
       if (!room.members.some(item => item.id === member)) return fail('请先加入房间',403)
-      if (action === 'info') return json({data:{roomId:id,content:room.content}})
+      if (action === 'info') return ok({roomId:id,content:room.content})
       if (action === 'connection-ticket') {
         const result = await this.ticket(room, request)
-        return result ? json({data:result}) : fail('连接请求过于频繁',429)
+        return result ? ok(result) : fail('连接请求过于频繁',429)
       }
       if (action === 'close') return member === room.leaderMemberId ? this.finish(room) : fail('只有房主可以关闭',403)
       if (action === 'leave') {
@@ -124,7 +125,7 @@ export class WatchRoom {
         for (const socket of this.ctx.getWebSockets(member)) socket.close(4004,'已离开房间')
         this.broadcast(room)
         await this.db.prepare('DELETE FROM watch_room_members WHERE room_id=? AND member_id=?').bind(id,member).run()
-        return json({data:{}})
+        return ok()
       }
       if (action !== 'socket' || !room.members.some(item => item.id === member)) return fail('请先加入房间',403)
       const ticketKey = `ticket:${await sha256Hex(new URL(request.url).searchParams.get('ticket'))}`
@@ -249,7 +250,7 @@ export class WatchRoom {
     await this.db.batch(['watch_room_events','watch_room_members','watch_rooms'].map(table => this.db.prepare(`DELETE FROM ${table} WHERE room_id=?`).bind(r.roomId)))
     await this.ctx.storage.deleteAll()
     await this.ctx.storage.deleteAlarm()
-    return json({data:{}})
+    return ok()
   }
   async webSocketClose(ws) {
     const member = ws.deserializeAttachment()?.member

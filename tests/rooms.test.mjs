@@ -42,7 +42,9 @@ async function fixture() {
   }
   const created = await request('create', 'user1', { content, playback })
   assert.equal(created.status, 200)
-  const data = (await created.json()).data
+  const payload = await created.json()
+  assert.equal(payload.success, true)
+  const data = payload.data
   return { DB, ctx, room, request, data, session }
 }
 
