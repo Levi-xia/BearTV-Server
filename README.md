@@ -9,7 +9,7 @@ BearTV Server 是熊熊TV客户端的统一后端，为 Web、Android、iPhone �
 | 项目 | 定位 |
 | --- | --- |
 | [BearTv-App](https://github.com/Levi-xia/BearTV-App) | Android TV、Android 手机/平板和 iOS/iPadOS 客户端 |
-| [BearTv-Web](https://github.com/Levi-xia/BearTv-Web) | 浏览器端，提供搜索、播放、弹幕和一起看；目前处于开源准备阶段 |
+| [BearTv-Web](https://github.com/Levi-xia/BearTv-Web) | 浏览器端影视应用，提供多源搜索、播放、弹幕、本地与云端播放记录和一起看 |
 | [BearTv-Server](https://github.com/Levi-xia/BearTV-Server) | 当前仓库。统一账号、云端播放记录和房间后端 |
 
 App 与 Web 是前端客户端，Server 是二者可共同连接的统一后端。三端通过同一 CMS
@@ -230,7 +230,7 @@ curl -fsS https://api.example.com/api/v1/health
 curl -fsS https://api.example.com/api/v1/capabilities
 ```
 
-Web 配置中的 `BACKEND_URL` 应指向该 API 地址。Web 部署平台不受限制，但 Web 域名必须先满足 Server 的 Origin 校验规则。
+Web 配置中的 `BEARTV_API_URL` 应指向该 API 地址。Web 部署平台不受限制，但 Web 域名必须先满足 Server 的 Origin 校验规则。
 
 ## 常用命令
 
