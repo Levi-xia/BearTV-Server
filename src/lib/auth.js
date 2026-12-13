@@ -1,7 +1,7 @@
 import { HttpError } from './http.js'
 import { randomBase64Url, sha256Hex } from './crypto.js'
 
-export const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60
+export const SESSION_TTL_SECONDS = 15 * 24 * 60 * 60
 export function publicUser(row) {
   return { id: String(row.id), username: String(row.username), role: row.role === 'admin' ? 'admin' : 'user', createdAt: Number(row.created_at) || 0 }
 }

@@ -71,15 +71,15 @@ test('subdomain mode fails closed on invalid config and permits native clients w
   assert.equal(native.headers.has('access-control-allow-origin'), false)
 })
 
-test('login returns seven-day fixed session; cookie alone cannot authenticate', async () => {
+test('login returns fifteen-day fixed session; cookie alone cannot authenticate', async () => {
   const { DB } = await fixture()
   const response = await call({ DB }, '/auth/login', { method: 'POST', body: { username: 'user1', password: 'test-password' } })
   assert.equal(response.status, 200)
   assert.equal(response.headers.has('set-cookie'), false)
   const { data } = await response.json()
   const saved = await DB.prepare('SELECT * FROM api_sessions WHERE session_id=?').bind(data.sessionId).first()
-  assert.equal(saved.expires_at - saved.created_at, 7 * 86400000)
-  assert.equal(SESSION_TTL_SECONDS, 604800)
+  assert.equal(saved.expires_at - saved.created_at, 15 * 86400000)
+  assert.equal(SESSION_TTL_SECONDS, 1296000)
   assert.notEqual(saved.token_hash, data.token)
   assert.equal(data.user.password_hash, undefined)
   const me = await (await call({ DB }, '/auth/me', { token: data.token })).json()
